@@ -29,7 +29,8 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
 #hud{position:fixed;z-index:3;inset:0;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));pointer-events:none;text-shadow:0 1px 3px #000,0 0 10px #000}
 #time{position:absolute;left:0;right:0;top:max(16px,env(safe-area-inset-top));display:grid;justify-items:center;gap:8px;font-size:21px;line-height:1.1}
-#cd{height:clamp(54px,14vh,116px);width:auto;fill:var(--gold);filter:drop-shadow(0 4px 0 #3a2506) drop-shadow(0 0 22px #f0bd4c55)}
+#hud{--cd:clamp(36px,min(14vh,9vw,var(--room) - 64px),116px)}
+#cd{height:var(--cd);width:auto;fill:var(--gold);filter:drop-shadow(0 4px 0 #3a2506) drop-shadow(0 0 22px #f0bd4c55)}
 .film #time{left:max(16px,env(safe-area-inset-left));right:auto;display:flex;align-items:center;gap:14px;font-size:17px}
 .film #cd{height:48px;filter:drop-shadow(0 3px 0 #3a2506)}
 #mute{position:absolute;pointer-events:auto;right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#1b1710}
@@ -68,8 +69,9 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #resibo dt,#resibo dd{margin:0}#resibo dd{text-align:right;font-weight:700}
 #resibo p{font-size:14px;text-align:center;text-wrap:balance}
 
-@media(max-width:560px){#stats{font-size:13px;gap:4px 16px;margin-top:98px}#stats dd{font-size:17px}#time{justify-items:start;left:16px;font-size:16px;gap:5px}#cd{height:62px}.film #time{gap:10px;font-size:14px}.film #cd{height:40px}#sub{font-size:17px}}
-@media(max-height:560px){#stats,#start p{display:none}#sub{font-size:17px}#play{height:60px}#cd{height:48px}#time{font-size:15px}}
+@media(min-width:701px) and (max-width:1270px){#stats{grid-template-columns:max-content}}
+@media(max-width:700px){#stats{font-size:13px;gap:4px 16px;margin-top:calc(var(--cd) + 32px)}#stats dd{font-size:17px}#time{justify-items:start;left:16px;font-size:16px;gap:5px}#hud{--cd:clamp(34px,min(15vw,var(--room) - 92px),62px)}.film #time{gap:10px;font-size:14px}.film #cd{height:40px}#sub{font-size:17px}}
+@media(max-height:560px){#stats,#start p{display:none}#sub{font-size:17px}#play{height:60px}#time{font-size:15px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -502,7 +504,7 @@ const depth = y => .84 + .3 * clamp((y - GY) / Math.max(1, H - GY), 0, 1);
 function people() {                              // I hold the lusis right at the end of the fuse
   let y = GY + 160; for (let i = 0; i < 4; i++) y = giant.y + 34 + 86 * depth(y); const wide = W >= 760, k = clamp((W / 2 - 46) / 560, .5, 1.15);
   me = person({ x: GX - 150 - 45 * depth(y), y, skin: '#c08a60', hair: '#17110d', shirt: '#e3262e', dots: '#fff3d6', pants: '#2a4a7a', hat: 'kaldero', hold: 'lusis' });
-  crowd = (wide ? [[-430, 0], [250, 8], [325, -20], [-520, -14], [410, 4], [500, -12], [-345, -26]] : [[40, -8], [176, -14], [112, 14], [205, 12]]).map(([x, d], i) => person({ ...PEOPLE[i], x: GX + x * (wide ? k : W / 457), y: y + d }));
+  crowd = (wide ? [[-430, 0], [250, 8], [325, -20], [-520, -14], [410, 4], [500, -12], [-345, -26]] : [[40, -8], [176, -14], [112, -2], [205, 8]]).map(([x, d], i) => person({ ...PEOPLE[i], x: GX + x * (wide ? k : W / 457), y: y + d }));
   dog = { x: me.x - 74, y: y + 6, f: 1, ph: 0, bub: null, z: 0, vz: 0 };
 }
 
@@ -803,7 +805,7 @@ $('kopya').addEventListener('click', async () => {
 
 let warm = 0;
 function layout() {
-  scene(); buildGiant(); sandG = g.createLinearGradient(0, GY, 0, H); sandG.addColorStop(0, '#b08a55'); sandG.addColorStop(1, '#4a3722'); wetG = g.createLinearGradient(0, GY, 0, H); wetG.addColorStop(0, '#24517a'); wetG.addColorStop(1, '#0b1f33'); palmArt = sprite(300, 336, palm);
+  scene(); buildGiant(); $('hud').style.setProperty('--room', Math.round(tubeRect().top * Z) + 'px'); sandG = g.createLinearGradient(0, GY, 0, H); sandG.addColorStop(0, '#b08a55'); sandG.addColorStop(1, '#4a3722'); wetG = g.createLinearGradient(0, GY, 0, H); wetG.addColorStop(0, '#24517a'); wetG.addColorStop(1, '#0b1f33'); palmArt = sprite(300, 336, palm);
   const away = me && (state === 'fuse' || state === 'cook'); people(); if (away) flee(); stickers.clear(); clearInterval(warm); let i = 0; warm = setInterval(() => { if (i < MEMES.length) sticker(MEMES[i++]); else clearInterval(warm); }, 140);   // draw the stickers ahead of time
 }
 let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(layout, 80); });
